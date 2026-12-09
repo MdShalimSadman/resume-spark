@@ -13,6 +13,7 @@ import { Mail, Phone, MapPin, Globe } from "lucide-react";
 import { v4 as uuidv4 } from "uuid";
 import { useSetAtom } from "jotai";
 import { atsReportAtom, atsLoadingAtom, AtsReportData } from "@/atoms/atsAtom";
+import { analyzedResumeAtom } from "@/atoms/resumeAtom";
 import { useRouter } from "next/navigation";
 
 import EditorPanel from "./sections/EditorPanel";
@@ -53,6 +54,7 @@ const ResumeEditorIndex = () => {
 
   const setAtsReport = useSetAtom(atsReportAtom);
   const setLoading = useSetAtom(atsLoadingAtom);
+  const setAnalyzedResume = useSetAtom(analyzedResumeAtom);
 
   const experienceRefs = useRef(createRefMap()).current;
   const educationRefs = useRef(createRefMap()).current;
@@ -610,6 +612,7 @@ const ResumeEditorIndex = () => {
 
         if (finalReport) {
           setAtsReport(finalReport as AtsReportData);
+          setAnalyzedResume(resume);
           router.push("/ats-report");
         }
       } else {
