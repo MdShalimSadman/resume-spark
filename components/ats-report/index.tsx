@@ -97,6 +97,15 @@ const AtsReportIndex = () => {
             />
           ))}
         </div>
+
+        <div className="mt-10 text-center">
+          <Link
+            href="/suggested-jobs"
+            className="inline-flex items-center justify-center rounded-lg bg-orange-500 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-orange-600"
+          >
+            Find matching jobs
+          </Link>
+        </div>
       </div>
     </div>
   );

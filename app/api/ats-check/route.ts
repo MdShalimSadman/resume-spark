@@ -1,13 +1,13 @@
-import OpenAI from "openai";
 import { NextResponse } from "next/server";
-
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
 
 export async function POST(req: Request) {
   try {
     const { resume } = await req.json();
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (!apiKey) {
+      throw new Error("GEMINI_API_KEY is not configured");
+    }
 
     const prompt = `
 You are an expert ATS (Applicant Tracking System) analyzer.
@@ -28,15 +28,40 @@ JSON Structure:
 }
     `;
 
-    const completion = await client.chat.completions.create({
-      model: "gpt-5-nano",
-      messages: [{ role: "user", content: prompt }],
-      response_format: { type: "json_object" },
-    });
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+          },
+        }),
+      },
+    );
 
-    const jsonStringResult = completion.choices[0].message.content;
+    const responseData = await response.json();
 
-    const structuredResult = JSON.parse(jsonStringResult || "{}");
+    if (!response.ok) {
+      throw new Error(
+        `Gemini API request failed (${response.status}): ${JSON.stringify(responseData)}`
+      );
+    }
+
+    const jsonStringResult = responseData.candidates?.[0]?.content?.parts
+      ?.map((part: { text?: string }) => part.text ?? "")
+      .join("");
+
+    if (!jsonStringResult) {
+      throw new Error("Gemini returned an empty ATS analysis");
+    }
+
+    const structuredResult = JSON.parse(jsonStringResult);
 
     return NextResponse.json({ result: structuredResult }, { status: 200 });
   } catch (error) {
